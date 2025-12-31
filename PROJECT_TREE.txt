@@ -1,0 +1,241 @@
+Real-time Messaging Application
+================================
+
+📦 messanging/
+│
+├── 📄 Documentation & Setup
+│   ├── README.md                  # Complete user guide (370+ lines)
+│   ├── QUICKSTART.md             # 3-step quick start guide
+│   ├── ARCHITECTURE.md           # System design & diagrams
+│   ├── DEVELOPER_GUIDE.md        # Development documentation (600+ lines)
+│   ├── PROJECT_SUMMARY.md        # This complete overview
+│   ├── PROJECT_TREE.txt          # Visual structure (this file)
+│   ├── .gitignore               # Git ignore rules
+│   ├── package.json             # Root config with convenience scripts
+│   ├── setup.sh                 # Unix/Linux/Mac setup script
+│   └── setup.bat                # Windows setup script
+│
+├── 🖥️ Backend Server (Node.js + Express + Socket.IO)
+│   └── server/
+│       ├── server.js            # Main server file
+│       │   ├── Express HTTP server
+│       │   ├── Socket.IO WebSocket server
+│       │   ├── In-memory data storage (users, messages)
+│       │   ├── Socket event handlers:
+│       │   │   ├── user:join - User authentication
+│       │   │   ├── message:send - New messages
+│       │   │   ├── typing:start/stop - Typing indicators
+│       │   │   └── disconnect - User cleanup
+│       │   └── API endpoints:
+│       │       ├── GET /api/health - Server status
+│       │       └── GET /api/messages - Message history
+│       ├── package.json         # Server dependencies
+│       └── .env                 # Environment variables (PORT=5000)
+│
+└── ⚛️ Frontend Application (React 18)
+    └── client/
+        │
+        ├── 📦 Configuration
+        │   ├── package.json           # Client dependencies
+        │   └── public/
+        │       └── index.html         # HTML template
+        │
+        ├── 🎯 Core Application
+        │   └── src/
+        │       ├── index.js           # App entry point
+        │       └── App.js             # Main component
+        │           ├── Router setup (React Router v6)
+        │           ├── Context providers hierarchy:
+        │           │   └── ThemeProvider
+        │           │       └── AuthProvider
+        │           │           └── ChatProvider
+        │           └── Routes:
+        │               ├── / → redirect to /login
+        │               ├── /login → Login page
+        │               └── /chat → ChatRoom (protected)
+        │
+        ├── 🎨 Components (Reusable UI)
+        │   └── src/components/
+        │       ├── ChatHeader.js      # App header
+        │       │   ├── Logo & title
+        │       │   ├── Theme toggle (🌙/☀️)
+        │       │   └── Logout button
+        │       │
+        │       ├── MessageList.js     # Scrollable message container
+        │       │   ├── Empty state
+        │       │   ├── Message bubbles rendering
+        │       │   └── Auto-scroll to bottom
+        │       │
+        │       ├── MessageBubble.js   # Individual message
+        │       │   ├── Sender avatar
+        │       │   ├── Message text
+        │       │   ├── Timestamp
+        │       │   ├── Own/Other styling
+        │       │   └── System messages
+        │       │
+        │       ├── MessageInput.js    # Message composer
+        │       │   ├── Emoji picker (10 common emojis)
+        │       │   ├── Text input field
+        │       │   ├── Send button
+        │       │   └── Typing indicator emission
+        │       │
+        │       ├── UserList.js        # Online users sidebar
+        │       │   ├── User count
+        │       │   ├── User items with avatars
+        │       │   ├── Online status indicators
+        │       │   └── Collapse/expand toggle
+        │       │
+        │       ├── TypingIndicator.js # "X is typing..." display
+        │       │   ├── Animated dots
+        │       │   └── Multiple users handling
+        │       │
+        │       └── ProtectedRoute.js  # Auth guard
+        │           ├── Check authentication
+        │           └── Redirect if not logged in
+        │
+        ├── 📄 Pages (Route components)
+        │   └── src/pages/
+        │       ├── Login.js           # Authentication page
+        │       │   ├── Username input (required)
+        │       │   ├── Email input (optional)
+        │       │   ├── Form validation
+        │       │   └── Login submission
+        │       │
+        │       └── ChatRoom.js        # Main chat interface
+        │           ├── ChatHeader
+        │           ├── Connection status
+        │           ├── Error banner
+        │           ├── MessageList
+        │           ├── TypingIndicator
+        │           ├── MessageInput
+        │           └── UserList
+        │
+        ├── 🔄 Context (Global State)
+        │   └── src/context/
+        │       ├── AuthContext.js     # Authentication state
+        │       │   ├── State: user, loading
+        │       │   ├── Methods: login(), logout(), isAuthenticated()
+        │       │   └── Persistence: localStorage
+        │       │
+        │       ├── ChatContext.js     # Chat state & Socket.IO
+        │       │   ├── State: messages, users, typingUsers, connected
+        │       │   ├── Socket listeners:
+        │       │   │   ├── connect/disconnect
+        │       │   │   ├── messages:history
+        │       │   │   ├── message:received
+        │       │   │   ├── users:list
+        │       │   │   ├── user:joined/left
+        │       │   │   └── user:typing
+        │       │   └── Methods: sendMessage(), startTyping(), stopTyping()
+        │       │
+        │       └── ThemeContext.js    # Theme management
+        │           ├── State: theme ('light'/'dark')
+        │           ├── Methods: toggleTheme()
+        │           ├── Persistence: localStorage
+        │           └── System preference detection
+        │
+        ├── 🔌 Services (External APIs)
+        │   └── src/services/
+        │       └── socket.js          # Socket.IO client wrapper
+        │           ├── Connection management
+        │           ├── Auto-reconnection
+        │           ├── Event emission helpers
+        │           └── Socket instance getter
+        │
+        ├── 🛠️ Utilities (Helper functions)
+        │   └── src/utils/
+        │       └── dateUtils.js       # Timestamp formatting
+        │           ├── formatTimestamp() - Relative time
+        │           │   ├── "Just now" (< 1 min)
+        │           │   ├── "5m ago" (< 1 hour)
+        │           │   ├── "2:30 PM" (today)
+        │           │   ├── "Yesterday 2:30 PM"
+        │           │   └── "Dec 30, 2:30 PM" (older)
+        │           └── formatFullDate() - Complete date/time
+        │
+        └── 🎨 Styles (CSS files)
+            └── src/styles/
+                ├── App.css            # Global styles & theme variables
+                │   ├── CSS variables for colors
+                │   ├── Light theme (default)
+                │   ├── Dark theme (body.dark)
+                │   ├── Loading states
+                │   └── Scrollbar styling
+                │
+                ├── Login.css          # Login page styling
+                │   ├── Gradient background
+                │   ├── Login box with shadow
+                │   ├── Form inputs
+                │   └── Animations (slideUp, bounce)
+                │
+                ├── ChatRoom.css       # Main chat layout
+                │   ├── Full-height layout
+                │   ├── Connection status
+                │   └── Error banner
+                │
+                ├── ChatHeader.css     # Header styling
+                │   ├── Logo & title
+                │   ├── Theme toggle button
+                │   └── Logout button
+                │
+                ├── MessageList.css    # Message container
+                │   ├── Scrollable area
+                │   ├── Empty state
+                │   └── Smooth scrolling
+                │
+                ├── MessageBubble.css  # Individual messages
+                │   ├── Message alignment (own/other)
+                │   ├── Bubble backgrounds
+                │   ├── Avatar circles
+                │   ├── Timestamp styling
+                │   └── System message style
+                │
+                ├── MessageInput.css   # Message composer
+                │   ├── Input field
+                │   ├── Emoji picker popup
+                │   ├── Send button
+                │   └── Hover effects
+                │
+                ├── UserList.css       # User sidebar
+                │   ├── User items
+                │   ├── Avatar styles
+                │   ├── Online indicators
+                │   ├── Collapse animation
+                │   └── Responsive (mobile overlay)
+                │
+                └── TypingIndicator.css # Typing animation
+                    ├── Typing text
+                    ├── Animated dots
+                    └── Fade in/out
+
+─────────────────────────────────────────────────────────────
+
+📊 Statistics:
+   • Total Files: 38
+   • React Components: 10
+   • Context Providers: 3
+   • Socket Events: 10+
+   • CSS Files: 9
+   • Documentation: 5 files (2000+ lines)
+   • Code Comments: Extensive
+
+🎯 Features:
+   ✅ Real-time messaging         ✅ Typing indicators
+   ✅ User presence tracking      ✅ Emoji support
+   ✅ Light/dark themes          ✅ Auto-scroll
+   ✅ Responsive design          ✅ Message timestamps
+   ✅ Protected routes           ✅ System notifications
+
+🚀 Quick Start:
+   1. npm run install:all
+   2. npm run dev
+   3. Open http://localhost:3000
+
+📚 Documentation:
+   • User Guide: README.md
+   • Quick Setup: QUICKSTART.md
+   • Architecture: ARCHITECTURE.md
+   • Development: DEVELOPER_GUIDE.md
+   • Overview: PROJECT_SUMMARY.md
+
+─────────────────────────────────────────────────────────────
